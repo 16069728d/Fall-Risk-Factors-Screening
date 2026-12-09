@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fall Risk Quick Check — Clinical Reference &amp; Bedside Screening</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASE STYLES (Zero external dependencies, offline-ready)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-light: #f0fdfa;
+      --primary-border: #99f6e4;
+
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+
+      --safe: #047857;
+      --safe-bg: #ecfdf5;
+      --safe-border: #a7f3d0;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 108px; /* Space for sticky summary bar */
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* ==========================================================================
+       HEADER & PRIMARY TABS
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+      color: #ffffff;
+      padding: 16px 16px 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 2px 0 0 0;
+      font-size: 0.78rem;
+      color: #ccfbf1;
+    }
+
+    .privacy-pill {
+      display: none;
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f0fdfa;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    @media (min-width: 640px) {
+      .privacy-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .brand h1 {
+        font-size: 1.3rem;
+      }
+    }
+
+    .tab-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 12px 14px;
+      border-radius: 12px 12px 0 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-page);
+      color: var(--primary);
+    }
+
+    .tab-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 118, 110, 0.12);
+      color: var(--primary);
+    }
+
+    .tab-btn:not(.active) .tab-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER
+       ========================================================================== */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* ==========================================================================
+       TAB 1: FRIDS SEARCH & FILTERS
+       ========================================================================== */
+    .controls-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 40px 10px 38px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: #e2e8f0;
+      color: var(--text-secondary);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .clear-search-btn.visible {
+      display: flex;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-chip {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .selected-only-toggle {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    .selected-only-toggle.active {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .results-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: 0 0 12px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       FRID CARDS
+       ========================================================================== */
+    .frid-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .frid-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .frid-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .frid-card.has-selected {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.25), var(--shadow-sm);
+    }
+
+    .frid-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .frid-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .group-code {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .frid-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .selected-count-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .section-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .drug-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .drug-chip {
+      appearance: none;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 7px 12px;
+      min-height: 38px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+      text-align: left;
+    }
+
+    .drug-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .drug-chip.selected {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+    }
+
+    .drug-chip .check-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      flex-shrink: 0;
+    }
+
+    .drug-chip.selected .check-dot {
+      border-color: #ffffff;
+      background: #ffffff;
+      color: var(--danger);
+      font-weight: 900;
+    }
+
+    .adverse-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    .adverse-list li {
+      margin-bottom: 3px;
+    }
+
+    .empty-state {
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       TAB 2: CLINICAL TESTS
+       ========================================================================== */
+    .tests-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 860px) {
+      .tests-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .test-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .test-card.status-high {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.25), var(--shadow-sm);
+    }
+
+    .test-card.status-safe {
+      border-color: var(--safe);
+      box-shadow: 0 0 0 1px rgba(4, 120, 87, 0.2), var(--shadow-sm);
+    }
+
+    .test-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .test-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .cutoff-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cutoff-badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--warning-border);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .input-row.two-col {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .field input[type="number"],
+    .field select {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.96rem;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .field input[type="number"]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      padding: 6px 10px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--danger);
+      cursor: pointer;
+    }
+
+    .result-banner {
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+    }
+
+    .result-banner.neutral {
+      background: #f1f5f9;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .result-banner.high {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .result-banner.safe {
+      background: var(--safe-bg);
+      color: var(--safe);
+      border: 1px solid var(--safe-border);
+    }
+
+    .clear-test-btn {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px 6px;
+      opacity: 0.85;
+    }
+
+    .clear-test-btn:hover {
+      opacity: 1;
+    }
+
+    details.procedure-box {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: auto;
+    }
+
+    details.procedure-box summary {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0;
+    }
+
+    details.procedure-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.procedure-box summary::before {
+      content: "▸";
+      display: inline-block;
+      transition: transform 0.15s ease;
+    }
+
+    details.procedure-box[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    .procedure-text {
+      margin: 8px 0 0 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.82rem;
+    }
+
+    .ref-table th, .ref-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .ref-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       STICKY PATIENT SCREENING SUMMARY BAR
+       ========================================================================== */
+    .summary-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      color: #ffffff;
+      border-top: 2px solid var(--primary);
+      z-index: 50;
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.22);
+    }
+
+    .summary-bar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .summary-stats-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 46px;
+      flex: 1;
+      min-width: 200px;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+
+    .summary-stats-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .stat-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+      font-size: 0.82rem;
+      background: #334155;
+      color: #e2e8f0;
+    }
+
+    .stat-num.alert {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .summary-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-copy {
+      appearance: none;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-copy:hover {
+      background: #0d9488;
+    }
+
+    .btn-reset {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 10px 12px;
+      min-height: 44px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: rgba(220, 38, 38, 0.25);
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       SUMMARY MODAL & RESET CONFIRMATION MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 640px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--text-main);
+    }
+
+    .modal-close {
+      border: none;
+      background: #f1f5f9;
+      color: var(--text-secondary);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .summary-section h3 {
+      margin: 0 0 8px 0;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .summary-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .summary-list li {
+      margin-bottom: 5px;
+    }
+
+    .plain-note-preview {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      color: var(--text-secondary);
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--bg-subtle);
+    }
+
+    /* ==========================================================================
+       TOAST NOTIFICATION & FOOTER
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .app-footer {
+      max-width: 1040px;
+      margin: 24px auto 0 auto;
+      padding: 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    .app-footer p {
+      margin: 4px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER & TAB NAVIGATION
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>Fall Risk Quick Check</h1>
+            <p>Bedside FRIDs Lookup &amp; Clinical Balance Screening</p>
+          </div>
+        </div>
+        <span class="privacy-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          Offline-Ready · No Data Saved
+        </span>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Screening sections">
+        <button class="tab-btn active" id="tabBtnFrids" role="tab" aria-selected="true" aria-controls="panelFrids">
+          <span>1. FRIDs Lookup</span>
+          <span class="tab-badge" id="tabFridsCount">0</span>
+        </button>
+        <button class="tab-btn" id="tabBtnTests" role="tab" aria-selected="false" aria-controls="panelTests">
+          <span>2. Clinical Tests</span>
+          <span class="tab-badge" id="tabTestsCount">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT
+       ======================================================================== -->
+  <main class="container">
+
+    <!-- TAB 1: FRIDS LOOKUP -->
+    <section id="panelFrids" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtnFrids">
+      <div class="controls-card">
+        <div class="search-row">
+          <div class="search-wrap">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="fridSearch"
+              class="search-input"
+              placeholder="Search drug (e.g. zolpidem, frusemide), group, or adverse effect..."
+              autocomplete="off"
+            />
+            <button type="button" id="clearSearchBtn" class="clear-search-btn" aria-label="Clear search">&times;</button>
+          </div>
+        </div>
+
+        <div class="filter-bar" id="groupFilterBar" aria-label="Filter by medication group letter">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="results-meta">
+        <span id="fridResultsCount">Showing 22 medication groups</span>
+        <span>Tap any drug pill to flag for current patient</span>
+      </div>
+
+      <div id="fridGrid" class="frid-grid">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- TAB 2: CLINICAL TESTS -->
+    <section id="panelTests" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnTests">
+      <div class="tests-grid">
+
+        <!-- 1. Functional Reach Test (FRT) -->
+        <article class="test-card" id="card-frt">
+          <div class="test-header">
+            <h2 class="test-title">1. Functional Reach Test (FRT)</h2>
+          </div>
+          <div class="cutoff-badges">
+            <span class="cutoff-badge">Frail elderly: &lt; 18.5 cm</span>
+            <span class="cutoff-badge">Community: &lt; 25 cm</span>
+            <span class="cutoff-badge">Parkinson's: &lt; 31.75 cm</span>
+          </div>
+          <div class="input-group">
+            <div class="input-row">
+              <div class="field">
+                <label for="frt-pop">Patient Population</label>
+                <select id="frt-pop">
+                  <option value="frail">Frail elderly (cutoff &lt; 18.5 cm)</option>
+                  <option value="community" selected>Community-dwelling elderly (cutoff &lt; 25 cm)</option>
+                  <option value="parkinsons">Parkinson's disease (cutoff &lt; 31.75 cm)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="frt-val">Maximal Reach Distance (cm)</label>
+                <input type="number" id="frt-val" step="0.1" min="0" max="100" placeholder="e.g. 22.5" inputmode="decimal" />
+              </div>
+            </div>
+          </div>
+          <div class="result-banner neutral" id="res-frt">Enter reach distance to evaluate</div>
+          <details class="procedure-box">
+            <summary>Test Procedure</summary>
+            <p class="procedure-text">
+              Conducted by measuring the maximal distance one can reach forward beyond arm's length in standing while maintaining a fixed base of support.
+            </p>
+          </details>
+        </article>
+
+        <!-- 2. Timed Up and Go Test (TUGT) -->
+        <article class="test-card" id="card-tugt">
+          <div class="test-header">
+            <h2 class="test-title">2. Timed Up and Go Test (TUGT)</h2>
+          </div>
+          <div class="cutoff-badges">
+            <span class="cutoff-badge">Community: &ge; 13.5 s</span>
+            <span class="cutoff-badge">Post-hip fracture discharge: &gt; 24 s</span>
+          </div>
+          <div class="input-group">
+            <div class="input-row">
+              <div class="field">
+                <label for="tugt-pop">Patient Population</label>
+                <select id="tugt-pop">
+                  <option value="community" selected>Community-dwelling elderly (cutoff &ge; 13.5 s)</option>
+                  <option value="hip">Post-hip fracture surgery at discharge (cutoff &gt; 24 s)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tugt-val">Time Taken (seconds)</label>
+                <input type="number" id="tugt-val" step="0.1" min="0" max="300" placeholder="e.g. 15.2" inputmode="decimal" />
+              </div>
+            </div>
+          </div>
+          <div class="result-banner neutral" id="res-tugt">Enter time to evaluate</div>
+          <details class="procedure-box">
+            <summary>Test Procedure</summary>
+            <p class="procedure-text">
+              Measure the time needed for an individual to stand up from a chair, walk 3 meters at their usual pace past a line on the floor, turn around, walk back to the chair, and sit down again with the back against the chair.
+            </p>
+          </details>
+        </article>
+
+        <!-- 3. Berg Balance Scale (BBS) -->
+        <article class="test-card" id="card-bbs">
+          <div class="test-header">
+            <h2 class="test-title">3. Berg Balance Scale (BBS)</h2>
+          </div>
+          <div class="cutoff-badges">
+            <span class="cutoff-badge">Higher fall risk: &lt; 45 / 56</span>
+          </div>
+          <div class="input-group">
+            <div class="field">
+              <label for="bbs-val">Total Score (0 – 56)</label>
+              <input type="number" id="bbs-val" step="1" min="0" max="56" placeholder="e.g. 42" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="result-banner neutral" id="res-bbs">Enter total score (0–56) to evaluate</div>
+          <details class="procedure-box">
+            <summary>Test Procedure</summary>
+            <p class="procedure-text">
+              Determines a patient's ability to safely balance during a series of 14 predetermined tasks. Each item is scored on a 5-point ordinal scale ranging from 0 to 4. Maximum total score is 56.
+            </p>
+          </details>
+        </article>
+
+        <!-- 4. Elderly Mobility Scale (EMS) -->
+        <article class="test-card" id="card-ems">
+          <div class="test-header">
+            <h2 class="test-title">4. Elderly Mobility Scale (EMS)</h2>
+          </div>
+          <div class="cutoff-badges">
+            <span class="cutoff-badge">Multiple fallers: &lt; 15 / 20</span>
+            <span class="cutoff-badge">Independent ADLs: 14–20</span>
+          </div>
+          <div class="input-group">
+            <div class="field">
+              <label for="ems-val">Total Score (0 – 20)</label>
+              <input type="number" id="ems-val" step="1" min="0" max="20" placeholder="e.g. 13" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="result-banner neutral" id="res-ems">Enter total score (0–20) to evaluate</div>
+          <details class="procedure-box">
+            <summary>Test Procedure</summary>
+            <p class="procedure-text">
+              A 7-item physiotherapy scale for mobility in frailer older adults scoring: lying to sitting, sitting to lying, sitting to standing, standing, gait, a timed 6-metre walk, and functional reach. Total score is 20; a higher score indicates better mobility.
+            </p>
+          </details>
+        </article>
+
+        <!-- 5. Single Leg Stance (SLS) -->
+        <article class="test-card" id="card-sls">
+          <div class="test-header">
+            <h2 class="test-title">5. Single Leg Stance (SLS)</h2>
+          </div>
+          <div class="cutoff-badges">
+            <span class="cutoff-badge">Injurious fall risk: &lt; 5 seconds / Unable</span>
+          </div>
+          <div class="input-group">
+            <div class="input-row two-col">
+              <div class="field">
+                <label for="sls-left">Left Leg (seconds)</label>
+                <input type="number" id="sls-left" step="0.1" min="0" max="120" placeholder="e.g. 4.0" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label for="sls-right">Right Leg (seconds)</label>
+                <input type="number" id="sls-right" step="0.1" min="0" max="120" placeholder="e.g. 6.5" inputmode="decimal" />
+              </div>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="sls-unable" />
+              <span>&lt; 5 seconds / Unable to perform safely</span>
+            </label>
+          </div>
+          <div class="result-banner neutral" id="res-sls">Enter leg time(s) or toggle unable</div>
+          <details class="procedure-box">
+            <summary>Test Procedure</summary>
+            <p class="procedure-text">
+              Patient stands on a firm surface and lifts one foot so it clears the floor, without hooking it on the standing leg. Time from lift-off until the raised foot touches down, the standing foot hops or shifts markedly, or the hands are used for support. Test each leg if practicable; record the time and whether 5 seconds can be achieved.
+            </p>
+          </details>
+        </article>
+
+        <!-- 6. Five Times Sit-to-Stand Test (5xSTS) -->
+        <article class="test-card" id="card-5xsts">
+          <div class="test-header">
+            <h2 class="test-title">6. Five Times Sit-to-Stand Test (5xSTS)</h2>
+          </div>
+          <div class="cutoff-badges">
+            <span class="cutoff-badge">Age &ge; 65 recurrent falls: &gt; 15 s or Unable</span>
+          </div>
+          <div class="input-group">
+            <div class="field">
+              <label for="sts5-val">Time to Complete 5 Stands (seconds)</label>
+              <input type="number" id="sts5-val" step="0.1" min="0" max="180" placeholder="e.g. 16.4" inputmode="decimal" />
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="sts5-unable" />
+              <span>Unable to complete 5 stands safely</span>
+            </label>
+          </div>
+          <div class="result-banner neutral" id="res-5xsts">Enter time or toggle unable to complete</div>
+          <details class="procedure-box">
+            <summary>Test Procedure</summary>
+            <p class="procedure-text">
+              Patient sits on a stable chair with feet flat on the floor and arms crossed on the chest. On the command "go," the patient stands up and sits down five times as quickly as possible. Time from the start until the fifth stand is completed. Stop if the patient cannot complete five stands, uses the arms contrary to the agreed method, or is judged unsafe.
+            </p>
+          </details>
+        </article>
+
+        <!-- 7. 30-Second Chair Stand Test (30s CST) -->
+        <article class="test-card" id="card-30cst">
+          <div class="test-header">
+            <h2 class="test-title">7. 30-Second Chair Stand Test (30s CST)</h2>
+          </div>
+          <div class="cutoff-badges">
+            <span class="cutoff-badge">Higher fall risk: Below average for age &amp; sex</span>
+          </div>
+          <div class="input-group">
+            <div class="input-row two-col">
+              <div class="field">
+                <label for="cst-age">Age Bracket</label>
+                <select id="cst-age">
+                  <option value="60-64">60–64 yrs</option>
+                  <option value="65-69" selected>65–69 yrs</option>
+                  <option value="70-74">70–74 yrs</option>
+                  <option value="75-79">75–79 yrs</option>
+                  <option value="80-84">80–84 yrs</option>
+                  <option value="85-89">85–89 yrs</option>
+                  <option value="90-94">90–94 yrs</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cst-sex">Sex</label>
+                <select id="cst-sex">
+                  <option value="men">Men</option>
+                  <option value="women">Women</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="cst-val">Number of Full Stands in 30 Seconds</label>
+              <input type="number" id="cst-val" step="1" min="0" max="60" placeholder="e.g. 9" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="result-banner neutral" id="res-30cst">Enter number of stands to evaluate</div>
+          <details class="procedure-box">
+            <summary>Test Procedure &amp; Below-Average Cutoffs Table</summary>
+            <p class="procedure-text">
+              Patient sits on a stable chair, feet flat on the floor, arms crossed on the chest. On "go," the patient stands up fully and sits down as many times as possible in 30 seconds. Count each full stand (if more than halfway to standing when time ends, count that stand). If the patient cannot stand without using the arms, stop and record 0.
+            </p>
+            <table class="ref-table" aria-label="30-Second Chair Stand Below Average Scores">
+              <thead>
+                <tr>
+                  <th>Age</th>
+                  <th>Men (Below Avg)</th>
+                  <th>Women (Below Avg)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>60–64</td><td>&lt; 14</td><td>&lt; 12</td></tr>
+                <tr><td>65–69</td><td>&lt; 12</td><td>&lt; 11</td></tr>
+                <tr><td>70–74</td><td>&lt; 12</td><td>&lt; 10</td></tr>
+                <tr><td>75–79</td><td>&lt; 11</td><td>&lt; 10</td></tr>
+                <tr><td>80–84</td><td>&lt; 10</td><td>&lt; 9</td></tr>
+                <tr><td>85–89</td><td>&lt; 8</td><td>&lt; 8</td></tr>
+                <tr><td>90–94</td><td>&lt; 7</td><td>&lt; 4</td></tr>
+              </tbody>
+            </table>
+          </details>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="app-footer">
+    <p><strong>Reference:</strong> Guideline on Fall Prevention in Physiotherapy by COC-Grade (Physiotherapy)</p>
+    <p>For clinical reference only. Runs locally in your browser; no patient data is saved or transmitted.</p>
+  </footer>
+
+  <!-- ========================================================================
+       STICKY PATIENT SCREENING SUMMARY BAR
+       ======================================================================== -->
+  <div class="summary-bar" role="region" aria-label="Patient Screening Summary">
+    <div class="summary-bar-inner">
+      <button type="button" class="summary-stats-btn" id="openSummaryBtn" title="View full screening summary">
+        <span class="stat-pill">
+          FRIDs: <span class="stat-num" id="barFridCount">0</span>
+        </span>
+        <span class="stat-pill">
+          High-Risk Tests: <span class="stat-num" id="barHighTestCount">0</span>
+        </span>
+        <span style="margin-left:auto; font-size:0.78rem; color:#99f6e4; font-weight:600;">View &rsaquo;</span>
+      </button>
+
+      <div class="summary-actions">
+        <button type="button" class="btn-copy" id="copySummaryBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          Copy Summary
+        </button>
+        <button type="button" class="btn-reset" id="resetAllBtn">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SUMMARY MODAL
+       ======================================================================== -->
+  <div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="summaryModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="summaryModalTitle">Patient Screening Summary</h2>
+        <button type="button" class="modal-close" id="closeSummaryModal" aria-label="Close summary">&times;</button>
+      </div>
+      <div class="modal-body" id="summaryModalBody">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-reset" style="color:var(--text-secondary); border-color:var(--border-strong);" id="modalCloseBtn2">Close</button>
+        <button type="button" class="btn-copy" id="modalCopyBtn">Copy Clinical Note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       RESET CONFIRMATION MODAL (No browser confirm())
+       ======================================================================== -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <h2 id="resetModalTitle">Reset Current Patient?</h2>
+        <button type="button" class="modal-close" id="closeResetModal" aria-label="Cancel">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:0.94rem; color:var(--text-secondary);">
+          This will clear all flagged FRIDs and all entered clinical test results for the current screening.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-reset" style="color:var(--text-secondary); border-color:var(--border-strong);" id="cancelResetBtn">Cancel</button>
+        <button type="button" class="btn-copy" style="background:var(--danger);" id="confirmResetBtn">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. APPENDIX I DATA: FALL RISK INCREASING DRUGS (FRIDS)
+         ---------------------------------------------------------------------- */
+      const FRIDS_DATA = [
+        {
+          id: "A",
+          letter: "A",
+          code: "A",
+          name: "Benzodiazepines",
+          medications: [
+            "Alprazolam", "Bromazepam", "Clobazam", "Clonazepam", "Diazepam",
+            "Flunitrazepam", "Lorazepam", "Midazolam", "Nitrazepam", "Triazolam"
+          ],
+          adverseEffects: [
+            "Sedation/somnolence",
+            "Impaired attention and memory",
+            "Psychomotor slowing",
+            "Ataxia",
+            "Impaired balance and coordination",
+            "Confusion/delirium"
+          ]
+        },
+        {
+          id: "B",
+          letter: "B",
+          code: "B",
+          name: "Sedatives and hypnotics (Z-drugs)",
+          medications: ["Zolpidem", "Zopiclone"],
+          adverseEffects: [
+            "Sedation/somnolence",
+            "Impaired attention and memory",
+            "Psychomotor slowing",
+            "Impaired balance and coordination",
+            "Confusion/delirium"
+          ]
+        },
+        {
+          id: "C1",
+          letter: "C",
+          code: "C1",
+          name: "Tricyclic antidepressants (TCAs)",
+          medications: [
+            "Amitriptyline", "Clomipramine", "Dothiepin", "Doxepin",
+            "Imipramine", "Nortriptyline", "Trimipramine"
+          ],
+          adverseEffects: [
+            "Sedation/somnolence",
+            "Dizziness",
+            "Orthostatic hypotension",
+            "Blurred vision",
+            "Cognitive impairment",
+            "Confusion/delirium"
+          ]
+        },
+        {
+          id: "C2",
+          letter: "C",
+          code: "C2",
+          name: "Selective serotonin reuptake inhibitors (SSRIs)",
+          medications: [
+            "Citalopram", "Escitalopram", "Fluoxetine",
+            "Fluvoxamine", "Paroxetine", "Sertraline"
+          ],
+          adverseEffects: [
+            "Sedation/somnolence",
+            "Dizziness",
+            "Impaired attention",
+            "Orthostatic hypotension",
+            "Hyponatraemia may cause confusion, weakness and gait instability"
+          ]
+        },
+        {
+          id: "C3",
+          letter: "C",
+          code: "C3",
+          name: "Serotonin-norepinephrine reuptake inhibitors (SNRIs)",
+          medications: ["Desvenlafaxine", "Duloxetine", "Milnacipran", "Venlafaxine"],
+          adverseEffects: [
+            "Sedation/somnolence",
+            "Dizziness",
+            "Orthostatic hypotension",
+            "Hyponatraemia may cause confusion, weakness and gait impairment, particularly following initiation or dose escalation"
+          ]
+        },
+        {
+          id: "C4",
+          letter: "C",
+          code: "C4",
+          name: "Tetracyclic antidepressants",
+          medications: ["Mianserin", "Mirtazapine"],
+          adverseEffects: [
+            "Sedation/somnolence",
+            "Dizziness",
+            "Orthostatic hypotension",
+            "Impaired attention and reaction performance"
+          ]
+        },
+        {
+          id: "C5",
+          letter: "C",
+          code: "C5",
+          name: "Monoamine oxidase inhibitors (MAOIs)",
+          medications: ["Moclobemide"],
+          adverseEffects: [
+            "Dizziness",
+            "Hypotension"
+          ]
+        },
+        {
+          id: "C6",
+          letter: "C",
+          code: "C6",
+          name: "Other antidepressant drugs",
+          medications: ["Agomelatine", "Bupropion", "Trazodone", "Vortioxetine"],
+          adverseEffects: [
+            "Agent-specific profile: Trazodone – sedation, dizziness and orthostatic hypotension",
+            "Agomelatine – somnolence and dizziness",
+            "Bupropion and vortioxetine – dizziness"
+          ]
+        },
+        {
+          id: "D1",
+          letter: "D",
+          code: "D1",
+          name: "First-generation antipsychotics",
+          medications: [
+            "Chlorpromazine", "Flupenthixol", "Fluphenazine", "Haloperidol",
+            "Pericyazine", "Pimozide", "Sulpiride", "Trifluoperazine", "Zuclopenthixol"
+          ],
+          adverseEffects: [
+            "Sedation",
+            "Dizziness",
+            "Orthostatic hypotension",
+            "Extrapyramidal symptoms (Drug-induced parkinsonism, Bradykinesia, Rigidity, Postural instability)"
+          ]
+        },
+        {
+          id: "D2",
+          letter: "D",
+          code: "D2",
+          name: "Second-generation antipsychotics",
+          medications: [
+            "Amisulpride", "Aripiprazole", "Brexpiprazole", "Clozapine", "Lurasidone",
+            "Olanzapine", "Paliperidone", "Quetiapine", "Risperidone", "Ziprasidone"
+          ],
+          adverseEffects: [
+            "Sedation/somnolence",
+            "Dizziness",
+            "Orthostatic hypotension",
+            "Impaired attention",
+            "Extrapyramidal symptoms remain possible (Drug-induced parkinsonism, Bradykinesia, Rigidity, Postural instability)"
+          ]
+        },
+        {
+          id: "E",
+          letter: "E",
+          code: "E",
+          name: "Opioids",
+          medications: [
+            "Buprenorphine", "Codeine", "Dihydrocodeine", "Fentanyl", "Methadone",
+            "Morphine", "Oxycodone", "Pethidine", "Remifentanil", "Tramadol"
+          ],
+          adverseEffects: [
+            "Sedation/somnolence",
+            "Dizziness",
+            "Orthostatic hypotension",
+            "Impaired attention",
+            "Impaired balance",
+            "Tramadol – additional SIADH/hyponatraemia concern",
+            "Pethidine – additional neurotoxicity/delirium concern"
+          ]
+        },
+        {
+          id: "F",
+          letter: "F",
+          code: "F",
+          name: "Antiseizure medications (ASMs)",
+          medications: [
+            "Brivaracetam", "Carbamazepine", "Clonazepam", "Ethosuximide", "Gabapentin",
+            "Lacosamide", "Lamotrigine", "Levetiracetam", "Oxcarbazepine", "Perampanel",
+            "Phenobarbitone", "Phenytoin", "Pregabalin", "Rufinamide", "Topiramate",
+            "Valproate", "Vigabatrin"
+          ],
+          adverseEffects: [
+            "Sedation/somnolence",
+            "Dizziness",
+            "Impaired coordination",
+            "Impaired balance and psychomotor performance"
+          ]
+        },
+        {
+          id: "G1",
+          letter: "G",
+          code: "G1",
+          name: "Diuretics",
+          medications: [
+            "Amiloride", "Bumetanide", "Eplerenone", "Finerenone", "Frusemide",
+            "Hydrochlorothiazide", "Indapamide", "Metolazone", "Spironolactone",
+            "Dyazide (triamterene/hydrochlorothiazide)",
+            "Moduretic (amiloride/hydrochlorothiazide)"
+          ],
+          adverseEffects: [
+            "Dizziness",
+            "Hypotension/orthostatic hypotension",
+            "Loop/thiazide-type agents – electrolyte depletion (hyponatraemia and/or hypokalaemia) potentially causing weakness, confusion, gait impairment or arrhythmia",
+            "Potassium-sparing agents/mineralocorticoid receptor antagonists – hyperkalaemia potentially causing weakness, dizziness or arrhythmia"
+          ]
+        },
+        {
+          id: "G2",
+          letter: "G",
+          code: "G2",
+          name: "Centrally acting antihypertensives",
+          medications: ["Clonidine", "Methyldopa"],
+          adverseEffects: [
+            "Sedation/somnolence",
+            "Dizziness",
+            "Fatigue",
+            "Hypotension/orthostatic hypotension",
+            "Bradycardia"
+          ]
+        },
+        {
+          id: "G3",
+          letter: "G",
+          code: "G3",
+          name: "Alpha blockers",
+          medications: ["Doxazosin", "Phentolamine", "Phenoxybenzamine", "Prazosin", "Terazosin"],
+          adverseEffects: [
+            "Dizziness",
+            "Orthostatic hypotension",
+            "Presyncope/syncope"
+          ]
+        },
+        {
+          id: "G4",
+          letter: "G",
+          code: "G4",
+          name: "Nitrates",
+          medications: ["Glyceryl trinitrate", "Isosorbide dinitrate", "Isosorbide mononitrate"],
+          adverseEffects: [
+            "Dizziness",
+            "Hypotension/orthostatic hypotension",
+            "Presyncope/syncope"
+          ]
+        },
+        {
+          id: "G5",
+          letter: "G",
+          code: "G5",
+          name: "Vasodilators",
+          medications: ["Hydralazine", "Minoxidil", "Nitroprusside"],
+          adverseEffects: [
+            "Dizziness",
+            "Hypotension/orthostatic hypotension",
+            "Presyncope/syncope"
+          ]
+        },
+        {
+          id: "H1",
+          letter: "H",
+          code: "H1",
+          name: "Sedative antihistamines",
+          medications: [
+            "Chlorpheniramine", "Cyproheptadine", "Dexchlorpheniramine", "Dimenhydrinate",
+            "Diphenhydramine", "Hydroxyzine", "Promethazine"
+          ],
+          adverseEffects: [
+            "Sedation/somnolence",
+            "Dizziness",
+            "Impaired attention and psychomotor performance",
+            "Blurred vision",
+            "Cognitive impairment"
+          ]
+        },
+        {
+          id: "H2",
+          letter: "H",
+          code: "H2",
+          name: "Antimuscarinics",
+          medications: [
+            "Atropine", "Benzhexol", "Benztropine", "Hyoscine", "Oxybutynin",
+            "Propantheline", "Solifenacin", "Tolterodine", "Trospium"
+          ],
+          adverseEffects: [
+            "Sedation/somnolence",
+            "Dizziness",
+            "Blurred vision",
+            "Impaired attention",
+            "Impaired cognition",
+            "Confusion/delirium"
+          ]
+        },
+        {
+          id: "H3-baclofen",
+          letter: "H",
+          code: "H3",
+          name: "Skeletal muscle relaxants – baclofen",
+          medications: ["Baclofen"],
+          adverseEffects: [
+            "Sedation/somnolence",
+            "Dizziness",
+            "Muscular weakness/hypotonia",
+            "Renal impairment (increased toxicity risk)"
+          ]
+        },
+        {
+          id: "H3-orphenadrine",
+          letter: "H",
+          code: "H3",
+          name: "Skeletal muscle relaxants – orphenadrine",
+          medications: ["Orphenadrine"],
+          adverseEffects: [
+            "Sedation/somnolence",
+            "Cognitive impairment",
+            "Confusion",
+            "Blurred vision"
+          ]
+        },
+        {
+          id: "I",
+          letter: "I",
+          code: "I",
+          name: "Urological alpha blockers",
+          medications: ["Alfuzosin", "Tamsulosin"],
+          adverseEffects: [
+            "Dizziness",
+            "Orthostatic hypotension",
+            "Presyncope/syncope"
+          ]
+        }
+      ];
+
+      /* 30-Second Chair Stand below-average cutoffs */
+      const CST_CUTOFFS = {
+        "60-64": { men: 14, women: 12 },
+        "65-69": { men: 12, women: 11 },
+        "70-74": { men: 12, women: 10 },
+        "75-79": { men: 11, women: 10 },
+        "80-84": { men: 10, women: 9 },
+        "85-89": { men: 8, women: 8 },
+        "90-94": { men: 7, women: 4 }
+      };
+
+      /* ----------------------------------------------------------------------
+         2. APPLICATION STATE (In-memory only; never persisted)
+         ---------------------------------------------------------------------- */
+      const state = {
+        activeTab: "frids",
+        searchQuery: "",
+        activeLetter: "ALL",
+        selectedOnly: false,
+        selectedDrugs: new Map(), // key: `${group.id}::${drug}`, value: { drug, groupCode, groupName }
+        testResults: {
+          frt: null,
+          tugt: null,
+          bbs: null,
+          ems: null,
+          sls: null,
+          sts5: null,
+          cst30: null
+        }
+      };
+
+      /* ----------------------------------------------------------------------
+         3. DOM REFERENCES
+         ---------------------------------------------------------------------- */
+      const tabBtnFrids = document.getElementById("tabBtnFrids");
+      const tabBtnTests = document.getElementById("tabBtnTests");
+      const panelFrids = document.getElementById("panelFrids");
+      const panelTests = document.getElementById("panelTests");
+      const tabFridsCount = document.getElementById("tabFridsCount");
+      const tabTestsCount = document.getElementById("tabTestsCount");
+
+      const fridSearch = document.getElementById("fridSearch");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      const groupFilterBar = document.getElementById("groupFilterBar");
+      const fridResultsCount = document.getElementById("fridResultsCount");
+      const fridGrid = document.getElementById("fridGrid");
+
+      const barFridCount = document.getElementById("barFridCount");
+      const barHighTestCount = document.getElementById("barHighTestCount");
+      const openSummaryBtn = document.getElementById("openSummaryBtn");
+      const copySummaryBtn = document.getElementById("copySummaryBtn");
+      const resetAllBtn = document.getElementById("resetAllBtn");
+
+      const summaryModal = document.getElementById("summaryModal");
+      const summaryModalBody = document.getElementById("summaryModalBody");
+      const closeSummaryModal = document.getElementById("closeSummaryModal");
+      const modalCloseBtn2 = document.getElementById("modalCloseBtn2");
+      const modalCopyBtn = document.getElementById("modalCopyBtn");
+
+      const resetModal = document.getElementById("resetModal");
+      const closeResetModal = document.getElementById("closeResetModal");
+      const cancelResetBtn = document.getElementById("cancelResetBtn");
+      const confirmResetBtn = document.getElementById("confirmResetBtn");
+
+      const toastEl = document.getElementById("toast");
+
+      /* ----------------------------------------------------------------------
+         4. UTILITIES
+         ---------------------------------------------------------------------- */
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function copyToClipboard(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) {
+            showToast("Clinical summary copied to clipboard");
+          } else {
+            showToast("Unable to copy automatically — please copy from Summary panel");
+          }
+        } catch (err) {
+          showToast("Copy failed — open Summary panel to copy manually");
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         5. TAB SWITCHING
+         ---------------------------------------------------------------------- */
+      function setTab(tab) {
+        state.activeTab = tab;
+        const isFrids = tab === "frids";
+        tabBtnFrids.classList.toggle("active", isFrids);
+        tabBtnFrids.setAttribute("aria-selected", String(isFrids));
+        panelFrids.classList.toggle("active", isFrids);
+
+        tabBtnTests.classList.toggle("active", !isFrids);
+        tabBtnTests.setAttribute("aria-selected", String(!isFrids));
+        panelTests.classList.toggle("active", !isFrids);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      tabBtnFrids.addEventListener("click", () => setTab("frids"));
+      tabBtnTests.addEventListener("click", () => setTab("tests"));
+
+      /* ----------------------------------------------------------------------
+         6. TAB 1: FRIDS RENDERING & INTERACTION
+         ---------------------------------------------------------------------- */
+      const FILTER_LETTERS = ["ALL", "A", "B", "C", "D", "E", "F", "G", "H", "I"];
+
+      function renderFilterBar() {
+        groupFilterBar.innerHTML = "";
+        FILTER_LETTERS.forEach((letter) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "filter-chip" + (state.activeLetter === letter ? " active" : "");
+          btn.textContent = letter === "ALL" ? "All" : letter;
+          btn.addEventListener("click", () => {
+            state.activeLetter = letter;
+            renderFilterBar();
+            renderFridCards();
+          });
+          groupFilterBar.appendChild(btn);
+        });
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "selected-only-toggle" + (state.selectedOnly ? " active" : "");
+        toggleBtn.innerHTML = `<span>Selected Only (${state.selectedDrugs.size})</span>`;
+        toggleBtn.addEventListener("click", () => {
+          state.selectedOnly = !state.selectedOnly;
+          renderFilterBar();
+          renderFridCards();
+        });
+        groupFilterBar.appendChild(toggleBtn);
+      }
+
+      function renderFridCards() {
+        const q = state.searchQuery.trim().toLowerCase();
+
+        const filtered = FRIDS_DATA.filter((group) => {
+          if (state.activeLetter !== "ALL" && group.letter !== state.activeLetter) {
+            return false;
+          }
+          if (state.selectedOnly) {
+            const hasAny = group.medications.some((med) =>
+              state.selectedDrugs.has(`${group.id}::${med}`)
+            );
+            if (!hasAny) return false;
+          }
+          if (!q) return true;
+          const haystack = [
+            group.code,
+            group.name,
+            ...group.medications,
+            ...group.adverseEffects
+          ].join(" ").toLowerCase();
+          return haystack.includes(q);
+        });
+
+        fridResultsCount.textContent = `Showing ${filtered.length} of ${FRIDS_DATA.length} medication groups`;
+
+        if (filtered.length === 0) {
+          fridGrid.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              <strong>No matching medication groups found.</strong><br/>
+              Try clearing your search or switching the group filter back to "All".
+            </div>
+          `;
+          return;
+        }
+
+        fridGrid.innerHTML = "";
+        filtered.forEach((group) => {
+          const selectedInGroup = group.medications.filter((med) =>
+            state.selectedDrugs.has(`${group.id}::${med}`)
+          ).length;
+
+          const card = document.createElement("article");
+          card.className = "frid-card" + (selectedInGroup > 0 ? " has-selected" : "");
+
+          const chipsHtml = group.medications
+            .map((med) => {
+              const key = `${group.id}::${med}`;
+              const isSelected = state.selectedDrugs.has(key);
+              return `
+                <button
+                  type="button"
+                  class="drug-chip${isSelected ? " selected" : ""}"
+                  data-key="${escapeHtml(key)}"
+                  data-drug="${escapeHtml(med)}"
+                  data-code="${escapeHtml(group.code)}"
+                  data-group="${escapeHtml(group.name)}"
+                  aria-pressed="${isSelected}"
+                >
+                  <span class="check-dot" aria-hidden="true">${isSelected ? "✓" : ""}</span>
+                  <span>${escapeHtml(med)}</span>
+                </button>
+              `;
+            })
+            .join("");
+
+          const effectsHtml = group.adverseEffects
+            .map((ef) => `<li>${escapeHtml(ef)}</li>`)
+            .join("");
+
+          card.innerHTML = `
+            <div class="frid-header">
+              <div class="frid-title-wrap">
+                <span class="group-code">${escapeHtml(group.code)}</span>
+                <h3 class="frid-title">${escapeHtml(group.name)}</h3>
+              </div>
+              ${selectedInGroup > 0 ? `<span class="selected-count-pill">${selectedInGroup} flagged</span>` : ""}
+            </div>
+            <div>
+              <div class="section-label">Medications commonly prescribed in HA</div>
+              <div class="drug-chips">${chipsHtml}</div>
+            </div>
+            <div>
+              <div class="section-label">Fall-related adverse effects</div>
+              <ul class="adverse-list">${effectsHtml}</ul>
+            </div>
+          `;
+
+          fridGrid.appendChild(card);
+        });
+      }
+
+      // Event delegation for drug chip clicks
+      fridGrid.addEventListener("click", (e) => {
+        const chip = e.target.closest(".drug-chip");
+        if (!chip) return;
+        const key = chip.getAttribute("data-key");
+        const drug = chip.getAttribute("data-drug");
+        const groupCode = chip.getAttribute("data-code");
+        const groupName = chip.getAttribute("data-group");
+
+        if (state.selectedDrugs.has(key)) {
+          state.selectedDrugs.delete(key);
+        } else {
+          state.selectedDrugs.set(key, { drug, groupCode, groupName });
+        }
+
+        renderFilterBar();
+        renderFridCards();
+        updateSummaryCounts();
+      });
+
+      fridSearch.addEventListener("input", () => {
+        state.searchQuery = fridSearch.value;
+        clearSearchBtn.classList.toggle("visible", state.searchQuery.length > 0);
+        renderFridCards();
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        fridSearch.value = "";
+        state.searchQuery = "";
+        clearSearchBtn.classList.remove("visible");
+        renderFridCards();
+        fridSearch.focus();
+      });
+
+      /* ----------------------------------------------------------------------
+         7. TAB 2: CLINICAL TESTS EVALUATION
+         ---------------------------------------------------------------------- */
+      function setCardStatus(cardId, bannerId, status, message, clearFn) {
+        const card = document.getElementById(cardId);
+        const banner = document.getElementById(bannerId);
+        card.classList.remove("status-high", "status-safe");
+        banner.classList.remove("neutral", "high", "safe");
+
+        if (status === "high") {
+          card.classList.add("status-high");
+          banner.classList.add("high");
+        } else if (status === "safe") {
+          card.classList.add("status-safe");
+          banner.classList.add("safe");
+        } else {
+          banner.classList.add("neutral");
+        }
+
+        banner.innerHTML = "";
+        const span = document.createElement("span");
+        span.textContent = message;
+        banner.appendChild(span);
+
+        if (status !== "neutral" && clearFn) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "clear-test-btn";
+          btn.textContent = "Clear";
+          btn.addEventListener("click", clearFn);
+          banner.appendChild(btn);
+        }
+      }
+
+      // 1. Functional Reach Test (FRT)
+      function evalFRT() {
+        const pop = document.getElementById("frt-pop").value;
+        const raw = document.getElementById("frt-val").value;
+        if (raw === "") {
+          state.testResults.frt = null;
+          setCardStatus("card-frt", "res-frt", "neutral", "Enter reach distance to evaluate");
+          updateSummaryCounts();
+          return;
+        }
+        const val = parseFloat(raw);
+        const map = {
+          frail: { cutoff: 18.5, label: "Frail elderly" },
+          community: { cutoff: 25, label: "Community-dwelling elderly" },
+          parkinsons: { cutoff: 31.75, label: "Parkinson's disease" }
+        };
+        const cfg = map[pop];
+        const isHigh = val < cfg.cutoff;
+        state.testResults.frt = {
+          name: "Functional Reach Test (FRT)",
+          highRisk: isHigh,
+          summary: `${val} cm (${cfg.label}, cutoff < ${cfg.cutoff} cm) — ${isHigh ? "HIGH FALL RISK" : "Below threshold / Normal"}`
+        };
+        setCardStatus(
+          "card-frt",
+          "res-frt",
+          isHigh ? "high" : "safe",
+          isHigh
+            ? `High Fall Risk: ${val} cm (< ${cfg.cutoff} cm)`
+            : `Below Threshold / Normal: ${val} cm (≥ ${cfg.cutoff} cm)`,
+          () => {
+            document.getElementById("frt-val").value = "";
+            evalFRT();
+          }
+        );
+        updateSummaryCounts();
+      }
+
+      // 2. Timed Up and Go Test (TUGT)
+      function evalTUGT() {
+        const pop = document.getElementById("tugt-pop").value;
+        const raw = document.getElementById("tugt-val").value;
+        if (raw === "") {
+          state.testResults.tugt = null;
+          setCardStatus("card-tugt", "res-tugt", "neutral", "Enter time to evaluate");
+          updateSummaryCounts();
+          return;
+        }
+        const val = parseFloat(raw);
+        let isHigh = false;
+        let cutoffDesc = "";
+        let popLabel = "";
+        if (pop === "community") {
+          isHigh = val >= 13.5;
+          cutoffDesc = "≥ 13.5 s";
+          popLabel = "Community-dwelling elderly";
+        } else {
+          isHigh = val > 24;
+          cutoffDesc = "> 24 s";
+          popLabel = "Post-hip fracture discharge";
+        }
+        state.testResults.tugt = {
+          name: "Timed Up and Go Test (TUGT)",
+          highRisk: isHigh,
+          summary: `${val} s (${popLabel}, cutoff ${cutoffDesc}) — ${isHigh ? "HIGH FALL RISK" : "Below threshold / Normal"}`
+        };
+        setCardStatus(
+          "card-tugt",
+          "res-tugt",
+          isHigh ? "high" : "safe",
+          isHigh
+            ? `High Fall Risk: ${val} s (${cutoffDesc})`
+            : `Below Threshold / Normal: ${val} s`,
+          () => {
+            document.getElementById("tugt-val").value = "";
+            evalTUGT();
+          }
+        );
+        updateSummaryCounts();
+      }
+
+      // 3. Berg Balance Scale (BBS)
+      function evalBBS() {
+        const raw = document.getElementById("bbs-val").value;
+        if (raw === "") {
+          state.testResults.bbs = null;
+          setCardStatus("card-bbs", "res-bbs", "neutral", "Enter total score (0–56) to evaluate");
+          updateSummaryCounts();
+          return;
+        }
+        const val = Math.max(0, Math.min(56, parseFloat(raw)));
+        const isHigh = val < 45;
+        state.testResults.bbs = {
+          name: "Berg Balance Scale (BBS)",
+          highRisk: isHigh,
+          summary: `${val}/56 (cutoff < 45) — ${isHigh ? "HIGH FALL RISK" : "Below threshold / Normal"}`
+        };
+        setCardStatus(
+          "card-bbs",
+          "res-bbs",
+          isHigh ? "high" : "safe",
+          isHigh
+            ? `High Fall Risk: ${val}/56 (< 45)`
+            : `Below Threshold / Normal: ${val}/56 (≥ 45)`,
+          () => {
+            document.getElementById("bbs-val").value = "";
+            evalBBS();
+          }
+        );
+        updateSummaryCounts();
+      }
+
+      // 4. Elderly Mobility Scale (EMS)
+      function evalEMS() {
+        const raw = document.getElementById("ems-val").value;
+        if (raw === "") {
+          state.testResults.ems = null;
+          setCardStatus("card-ems", "res-ems", "neutral", "Enter total score (0–20) to evaluate");
+          updateSummaryCounts();
+          return;
+        }
+        const val = Math.max(0, Math.min(20, parseFloat(raw)));
+        const isHigh = val < 15;
+        const adlNote = val >= 14 ? "Generally independent in basic ADLs (14–20)" : "Likely needs assistance with mobility/ADLs (< 14)";
+        state.testResults.ems = {
+          name: "Elderly Mobility Scale (EMS)",
+          highRisk: isHigh,
+          summary: `${val}/20 — ${isHigh ? "HIGHER FALL RISK (< 15, associated with multiple fallers)" : "Lower fall risk (≥ 15)"}; ${adlNote}`
+        };
+        setCardStatus(
+          "card-ems",
+          "res-ems",
+          isHigh ? "high" : "safe",
+          isHigh
+            ? `High Fall Risk (< 15): ${val}/20 · ${adlNote}`
+            : `Safe Mobility (≥ 15): ${val}/20 · ${adlNote}`,
+          () => {
+            document.getElementById("ems-val").value = "";
+            evalEMS();
+          }
+        );
+        updateSummaryCounts();
+      }
+
+      // 5. Single Leg Stance (SLS)
+      function evalSLS() {
+        const leftRaw = document.getElementById("sls-left").value;
+        const rightRaw = document.getElementById("sls-right").value;
+        const unable = document.getElementById("sls-unable").checked;
+
+        if (!unable && leftRaw === "" && rightRaw === "") {
+          state.testResults.sls = null;
+          setCardStatus("card-sls", "res-sls", "neutral", "Enter leg time(s) or toggle unable");
+          updateSummaryCounts();
+          return;
+        }
+
+        const parts = [];
+        let isHigh = unable;
+        if (leftRaw !== "") {
+          const l = parseFloat(leftRaw);
+          parts.push(`L: ${l}s`);
+          if (l < 5) isHigh = true;
+        }
+        if (rightRaw !== "") {
+          const r = parseFloat(rightRaw);
+          parts.push(`R: ${r}s`);
+          if (r < 5) isHigh = true;
+        }
+        if (unable && parts.length === 0) {
+          parts.push("< 5s / Unable");
+        }
+
+        const detail = parts.join(", ");
+        state.testResults.sls = {
+          name: "Single Leg Stance (SLS)",
+          highRisk: isHigh,
+          summary: `${detail} (cutoff < 5 s) — ${isHigh ? "HIGH RISK OF INJURIOUS FALLS" : "Achieved ≥ 5 s"}`
+        };
+        setCardStatus(
+          "card-sls",
+          "res-sls",
+          isHigh ? "high" : "safe",
+          isHigh
+            ? `High Fall Risk (< 5 s): ${detail}`
+            : `Normal (≥ 5 s): ${detail}`,
+          () => {
+            document.getElementById("sls-left").value = "";
+            document.getElementById("sls-right").value = "";
+            document.getElementById("sls-unable").checked = false;
+            evalSLS();
+          }
+        );
+        updateSummaryCounts();
+      }
+
+      // 6. Five Times Sit-to-Stand Test (5xSTS)
+      function eval5xSTS() {
+        const raw = document.getElementById("sts5-val").value;
+        const unable = document.getElementById("sts5-unable").checked;
+
+        if (!unable && raw === "") {
+          state.testResults.sts5 = null;
+          setCardStatus("card-5xsts", "res-5xsts", "neutral", "Enter time or toggle unable to complete");
+          updateSummaryCounts();
+          return;
+        }
+
+        const val = raw !== "" ? parseFloat(raw) : null;
+        const isHigh = unable || (val !== null && val > 15);
+        const detail = unable ? "Unable to complete" : `${val} s`;
+
+        state.testResults.sts5 = {
+          name: "Five Times Sit-to-Stand (5xSTS)",
+          highRisk: isHigh,
+          summary: `${detail} (cutoff > 15 s) — ${isHigh ? "HIGH RISK OF RECURRENT FALLS" : "Below threshold / Normal"}`
+        };
+        setCardStatus(
+          "card-5xsts",
+          "res-5xsts",
+          isHigh ? "high" : "safe",
+          isHigh
+            ? `High Fall Risk: ${detail} (> 15 s / Unable)`
+            : `Below Threshold / Normal: ${detail} (≤ 15 s)`,
+          () => {
+            document.getElementById("sts5-val").value = "";
+            document.getElementById("sts5-unable").checked = false;
+            eval5xSTS();
+          }
+        );
+        updateSummaryCounts();
+      }
+
+      // 7. 30-Second Chair Stand Test (30s CST)
+      function eval30CST() {
+        const age = document.getElementById("cst-age").value;
+        const sex = document.getElementById("cst-sex").value;
+        const raw = document.getElementById("cst-val").value;
+
+        if (raw === "") {
+          state.testResults.cst30 = null;
+          setCardStatus("card-30cst", "res-30cst", "neutral", "Enter number of stands to evaluate");
+          updateSummaryCounts();
+          return;
+        }
+
+        const val = parseInt(raw, 10);
+        const cutoff = CST_CUTOFFS[age][sex];
+        const isHigh = val < cutoff;
+        const sexLabel = sex === "men" ? "Men" : "Women";
+
+        state.testResults.cst30 = {
+          name: "30-Second Chair Stand Test (30s CST)",
+          highRisk: isHigh,
+          summary: `${val} stands (${sexLabel}, ${age} yrs; below-avg cutoff < ${cutoff}) — ${isHigh ? "HIGH FALL RISK (Below Average)" : "Average or above"}`
+        };
+        setCardStatus(
+          "card-30cst",
+          "res-30cst",
+          isHigh ? "high" : "safe",
+          isHigh
+            ? `High Fall Risk: ${val} stands (< ${cutoff} for ${sexLabel} ${age})`
+            : `Average / Above: ${val} stands (≥ ${cutoff} for ${sexLabel} ${age})`,
+          () => {
+            document.getElementById("cst-val").value = "";
+            eval30CST();
+          }
+        );
+        updateSummaryCounts();
+      }
+
+      // Wire up test listeners
+      document.getElementById("frt-pop").addEventListener("change", evalFRT);
+      document.getElementById("frt-val").addEventListener("input", evalFRT);
+
+      document.getElementById("tugt-pop").addEventListener("change", evalTUGT);
+      document.getElementById("tugt-val").addEventListener("input", evalTUGT);
+
+      document.getElementById("bbs-val").addEventListener("input", evalBBS);
+      document.getElementById("ems-val").addEventListener("input", evalEMS);
+
+      document.getElementById("sls-left").addEventListener("input", evalSLS);
+      document.getElementById("sls-right").addEventListener("input", evalSLS);
+      document.getElementById("sls-unable").addEventListener("change", evalSLS);
+
+      document.getElementById("sts5-val").addEventListener("input", eval5xSTS);
+      document.getElementById("sts5-unable").addEventListener("change", eval5xSTS);
+
+      document.getElementById("cst-age").addEventListener("change", eval30CST);
+      document.getElementById("cst-sex").addEventListener("change", eval30CST);
+      document.getElementById("cst-val").addEventListener("input", eval30CST);
+
+      /* ----------------------------------------------------------------------
+         8. SUMMARY GENERATION, COUNTERS & MODALS
+         ---------------------------------------------------------------------- */
+      function getCompletedTests() {
+        return Object.values(state.testResults).filter(Boolean);
+      }
+
+      function updateSummaryCounts() {
+        const fridCount = state.selectedDrugs.size;
+        const completedTests = getCompletedTests();
+        const highTests = completedTests.filter((t) => t.highRisk).length;
+
+        tabFridsCount.textContent = fridCount;
+        tabTestsCount.textContent = completedTests.length;
+
+        barFridCount.textContent = fridCount;
+        barFridCount.classList.toggle("alert", fridCount > 0);
+
+        barHighTestCount.textContent = highTests;
+        barHighTestCount.classList.toggle("alert", highTests > 0);
+      }
+
+      function buildPlainTextSummary() {
+        const lines = [];
+        lines.push("FALL RISK QUICK CHECK SUMMARY");
+        lines.push("=============================");
+
+        // FRIDs
+        lines.push("");
+        lines.push(`1. Fall Risk Increasing Drugs (FRIDs) Flagged (${state.selectedDrugs.size}):`);
+        if (state.selectedDrugs.size === 0) {
+          lines.push("   - None flagged");
+        } else {
+          state.selectedDrugs.forEach((item) => {
+            lines.push(`   - ${item.drug} [${item.groupCode}. ${item.groupName}]`);
+          });
+        }
+
+        // Clinical Tests
+        const tests = getCompletedTests();
+        const highCount = tests.filter((t) => t.highRisk).length;
+        lines.push("");
+        lines.push(`2. Clinical Tests Assessed (${tests.length} completed, ${highCount} high-risk):`);
+        if (tests.length === 0) {
+          lines.push("   - None recorded");
+        } else {
+          tests.forEach((t) => {
+            lines.push(`   - ${t.name}: ${t.summary}`);
+          });
+        }
+
+        lines.push("");
+        lines.push("Ref: Guideline on Fall Prevention in Physiotherapy by COC-Grade (Physiotherapy)");
+        return lines.join("\n");
+      }
+
+      function openSummaryModal() {
+        const frids = Array.from(state.selectedDrugs.values());
+        const tests = getCompletedTests();
+        const plainText = buildPlainTextSummary();
+
+        let fridsHtml = "<p style='margin:0;color:var(--text-muted);font-size:0.9rem;'>No FRIDs flagged.</p>";
+        if (frids.length > 0) {
+          fridsHtml = `<ul class="summary-list">${frids
+            .map((f) => `<li><strong>${escapeHtml(f.drug)}</strong> <span style="color:var(--text-muted);">(${escapeHtml(f.groupCode)}. ${escapeHtml(f.groupName)})</span></li>`)
+            .join("")}</ul>`;
+        }
+
+        let testsHtml = "<p style='margin:0;color:var(--text-muted);font-size:0.9rem;'>No clinical tests entered.</p>";
+        if (tests.length > 0) {
+          testsHtml = `<ul class="summary-list">${tests
+            .map((t) => {
+              const color = t.highRisk ? "var(--danger)" : "var(--safe)";
+              return `<li><strong>${escapeHtml(t.name)}:</strong> <span style="color:${color};font-weight:600;">${escapeHtml(t.summary)}</span></li>`;
+            })
+            .join("")}</ul>`;
+        }
+
+        summaryModalBody.innerHTML = `
+          <div class="summary-section">
+            <h3>Flagged FRIDs (${frids.length})</h3>
+            ${fridsHtml}
+          </div>
+          <div class="summary-section">
+            <h3>Clinical Tests (${tests.length})</h3>
+            ${testsHtml}
+          </div>
+          <div class="summary-section">
+            <h3>Plain-Text Clinical Note Preview</h3>
+            <div class="plain-note-preview">${escapeHtml(plainText)}</div>
+          </div>
+        `;
+
+        summaryModal.classList.add("open");
+      }
+
+      function closeSummary() {
+        summaryModal.classList.remove("open");
+      }
+
+      openSummaryBtn.addEventListener("click", openSummaryModal);
+      closeSummaryModal.addEventListener("click", closeSummary);
+      modalCloseBtn2.addEventListener("click", closeSummary);
+      summaryModal.addEventListener("click", (e) => {
+        if (e.target === summaryModal) closeSummary();
+      });
+
+      copySummaryBtn.addEventListener("click", () => {
+        copyToClipboard(buildPlainTextSummary());
+      });
+      modalCopyBtn.addEventListener("click", () => {
+        copyToClipboard(buildPlainTextSummary());
+      });
+
+      // Reset flow
+      function resetAll() {
+        state.selectedDrugs.clear();
+        state.selectedOnly = false;
+        state.searchQuery = "";
+        state.activeLetter = "ALL";
+        fridSearch.value = "";
+        clearSearchBtn.classList.remove("visible");
+
+        document.getElementById("frt-val").value = "";
+        document.getElementById("tugt-val").value = "";
+        document.getElementById("bbs-val").value = "";
+        document.getElementById("ems-val").value = "";
+        document.getElementById("sls-left").value = "";
+        document.getElementById("sls-right").value = "";
+        document.getElementById("sls-unable").checked = false;
+        document.getElementById("sts5-val").value = "";
+        document.getElementById("sts5-unable").checked = false;
+        document.getElementById("cst-val").value = "";
+
+        evalFRT();
+        evalTUGT();
+        evalBBS();
+        evalEMS();
+        evalSLS();
+        eval5xSTS();
+        eval30CST();
+
+        renderFilterBar();
+        renderFridCards();
+        updateSummaryCounts();
+
+        resetModal.classList.remove("open");
+        showToast("All screening selections cleared");
+      }
+
+      resetAllBtn.addEventListener("click", () => resetModal.classList.add("open"));
+      closeResetModal.addEventListener("click", () => resetModal.classList.remove("open"));
+      cancelResetBtn.addEventListener("click", () => resetModal.classList.remove("open"));
+      confirmResetBtn.addEventListener("click", resetAll);
+      resetModal.addEventListener("click", (e) => {
+        if (e.target === resetModal) resetModal.classList.remove("open");
+      });
+
+      /* ----------------------------------------------------------------------
+         9. INITIALIZE
+         ---------------------------------------------------------------------- */
+      renderFilterBar();
+      renderFridCards();
+      updateSummaryCounts();
+    })();
+  </script>
+</body>
+</html>
